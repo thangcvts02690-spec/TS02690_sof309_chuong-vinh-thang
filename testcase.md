@@ -53,23 +53,26 @@ Phạm vi theo yêu cầu: `LoginServlet`, `RegisterServlet`, `ProductServlet`; 
 
 ---
 
-## 3. Phần Selenium — E2E UI Automation Test (Các trang JSP)
+## 3. Phần Selenium — E2E UI Automation Test
 
-Phạm vi: đăng ký (`/register`), đăng nhập (`/login`), CRUD sản phẩm (`/products`).
+Phạm vi triển khai: giao diện đăng nhập, phân quyền truy cập trang sản phẩm, tìm kiếm, thêm/xóa sản phẩm và đăng xuất. Test chạy bằng JUnit 5 + Selenium WebDriver, Chrome headless, tại `http://localhost:8080`.
 
-| Mã TC | Tên Test Case | Trang / Page Object | Các bước thực hiện | Expected Result | Trạng thái |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| TC_SE_01 | Đăng nhập thành công trên UI | `LoginPage` | Nhập `admin`, `Admin@123`, bấm `#btn-login` | Chuyển sang `/products`, thấy `#welcome-user` | Not Run |
-| TC_SE_02 | Đăng nhập sai mật khẩu | `LoginPage` | Nhập username hợp lệ và mật khẩu sai, bấm đăng nhập | Vẫn ở trang đăng nhập và hiển thị lỗi | Not Run |
-| TC_SE_03 | Đăng nhập với tài khoản bị khóa | `LoginPage` | Nhập `lockeduser`, `Lock@123` | Không vào được trang sản phẩm; hiển thị lỗi | Not Run |
-| TC_SE_04 | Đăng xuất khỏi hệ thống | Trang sản phẩm / Logout | Đăng nhập, bấm nút đăng xuất | Session kết thúc và quay về trang đăng nhập | Not Run |
-| TC_SE_05 | Tìm kiếm sản phẩm theo tên | Trang sản phẩm | Nhập từ khóa tên sản phẩm vào ô tìm kiếm và gửi | Danh sách chỉ hiển thị sản phẩm phù hợp | Not Run |
-| TC_SE_06 | Tạo sản phẩm mới trên giao diện | Trang sản phẩm / Product form | Nhập mã mới, tên, giá, số lượng và danh mục hợp lệ; lưu | Sản phẩm mới xuất hiện trong danh sách | Not Run |
-| TC_SE_07 | Cập nhật thông tin sản phẩm | Trang sản phẩm / Product form | Chọn sản phẩm, thay đổi tên hoặc giá, lưu | Thông tin mới được hiển thị | Not Run |
-| TC_SE_08 | Xóa sản phẩm trên giao diện | Trang sản phẩm | Chọn chức năng xóa và xác nhận | Sản phẩm không còn trong danh sách | Not Run |
+| Mã TC | Tên Test Case | Các bước thực hiện | Expected Result | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- |
+| TC_SE_01 | Kiểm tra hiển thị trang đăng nhập | Mở `/login`; kiểm tra username, password và nút đăng nhập | Các thành phần hiển thị | Not Run |
+| TC_SE_02 | Đăng nhập sai thông tin | Nhập tài khoản không tồn tại và mật khẩu sai | Hiển thị thông báo lỗi | Not Run |
+| TC_SE_03 | Đăng nhập thành công | Nhập `admin / Admin@123` và bấm đăng nhập | Chuyển sang `/products`, hiển thị tên admin và bảng sản phẩm | Not Run |
+| TC_SE_04 | Khách chưa đăng nhập truy cập sản phẩm | Mở trực tiếp `/products` khi chưa có session | Chuyển hướng về `/login` | Not Run |
+| TC_SE_05 | Tìm kiếm sản phẩm theo mã | Đăng nhập, tìm từ khóa `SP001` | Hiển thị dòng sản phẩm có mã SP001 | Not Run |
+| TC_SE_06 | Thêm sản phẩm hợp lệ | Nhập mã duy nhất, tên, giá, số lượng và danh mục; bấm lưu | Thông báo thành công và sản phẩm xuất hiện | Not Run |
+| TC_SE_07 | Xóa sản phẩm | Tạo sản phẩm kiểm thử, bấm xóa sản phẩm vừa tạo | Dòng sản phẩm biến mất khỏi bảng | Not Run |
+| TC_SE_08 | Đăng xuất | Đăng nhập và bấm Đăng xuất | Quay về trang đăng nhập | Not Run |
 
-> Các locator và bước thao tác Selenium cần được đối chiếu với JSP/Page Object thực tế trước khi chạy. Tất cả đang để Not Run cho đến khi có kết quả thực thi.
+**File triển khai:** `src/test/java/com/demo/selenium/MiniShopSeleniumTest.java`.
 
+**Điều kiện chạy:** Khởi động ứng dụng tại cổng 8080; máy cần có Google Chrome. Selenium Manager sẽ tự xử lý ChromeDriver nếu môi trường cho phép tải driver. Kết quả chỉ chuyển sang PASS sau khi chạy Maven và xác nhận báo cáo test.
+
+> Lưu ý: Bộ Selenium hiện triển khai 8 test case ở trên. Chức năng cập nhật sản phẩm chưa đưa vào bộ test vì form JSP đang gửi hidden field tên `productId`, trong khi `ProductServlet` đọc tham số `id`; cần sửa mapping này trước khi tự động hóa cập nhật.
 ---
 
 ## 4. TEST DEFECT LOG — NHẬT KÝ LỖI
