@@ -28,16 +28,16 @@ public class DiscountService {
 
         double afterBulk = subtotal * (1.0 - bulkRate);
 
-        // Ap ma giam gia neu co
+        // Ap ma giam gia neu co: kiem tra nguong tren gia sau giam theo so luong
         double couponDiscount = 0.0;
         if (couponCode != null && !couponCode.trim().isEmpty()) {
             String code = couponCode.trim().toUpperCase();
             if ("SALE10".equals(code)) {
-                if (subtotal >= MIN_ORDER_FOR_COUPON) {
+                if (afterBulk >= MIN_ORDER_FOR_COUPON) {
                     couponDiscount = Math.min(afterBulk * 0.10, MAX_COUPON_DISCOUNT);
                 }
             } else if ("VIP50K".equals(code)) {
-                if (subtotal >= MIN_ORDER_FOR_COUPON) {
+                if (afterBulk >= MIN_ORDER_FOR_COUPON) {
                     couponDiscount = 50_000;
                 }
             } else {
